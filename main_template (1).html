@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeuraMatrix Local AI Kit - Your offline AI assistant">
+    <title>NeuraMatrix - Dashboard</title>
+    
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #1a1a1a;
+            --accent-bg: #2a2a2a;
+            --primary-text: #ffffff;
+            --secondary-text: #b0b0b0;
+            --accent-color: #00ff88;
+            --error-color: #ff4444;
+            --warning-color: #ffaa00;
+            --success-color: #00ff88;
+            --border-color: #333;
+            --glow-color: #00ff8844;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #1a1a2e 50%, var(--primary-bg) 100%);
+            color: var(--primary-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 136, 255, 0.1) 0%, transparent 50%);
+            animation: backgroundPulse 10s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px var(--glow-color);
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { text-shadow: 0 0 20px var(--glow-color); }
+            50% { text-shadow: 0 0 30px var(--accent-color), 0 0 40px var(--accent-color); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(45deg, var(--accent-bg), #3a3a3a);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, var(--accent-color), #00cc6a);
+            color: var(--primary-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+        }
+
+        /* Main content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: linear-gradient(145deg, var(--secondary-bg), var(--accent-bg));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            animation: borderScan 3s linear infinite;
+        }
+
+        @keyframes borderScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 255, 136, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-content {
+            color: var(--secondary-text);
+            line-height: 1.6;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-online {
+            background: var(--success-color);
+        }
+
+        .status-offline {
+            background: var(--error-color);
+        }
+
+        .status-warning {
+            background: var(--warning-color);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .welcome-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--accent-color), #00ccff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary-text);
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .quick-action {
+            background: linear-gradient(145deg, var(--secondary-bg), var(--accent-bg));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--primary-text);
+            transition: all 0.3s ease;
+            min-width: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--accent-color), transparent, var(--accent-color));
+            z-index: -1;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .quick-action:hover::before {
+            opacity: 1;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-5px);
+            color: var(--primary-text);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .recent-activity {
+            margin-top: 2rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: rgba(0, 255, 136, 0.05);
+            border-color: var(--accent-color);
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--accent-color), #00ccff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--primary-bg);
+            font-weight: bold;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            margin-top: 0.5rem;
+        }
+
+        /* Profile selector */
+        .profile-selector {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+            color: var(--primary-text);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* Loading animations */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .alert-error {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .alert-warning {
+            background: rgba(255, 170, 0, 0.1);
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">NEURAMATRIX</div>
+            <nav class="nav-buttons">
+                {% if current_profile %}
+                    <select class="profile-selector" onchange="changeProfile(this.value)">
+                        <option value="{{ current_profile.id }}">{{ current_profile.display_name }}</option>
+                        <!-- Add other profiles here -->
+                    </select>
+                    <a href="{{ url_for('main.chat') }}" class="btn">
+                        <span>💬</span> Chat
+                    </a>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-secondary">
+                        <span>📁</span> Upload
+                    </a>
+                    <a href="{{ url_for('main.plugins') }}" class="btn btn-secondary">
+                        <span>🧩</span> Plugins
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('main.select_profile') }}" class="btn">
+                        <span>👤</span> Select Profile
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.settings') }}" class="btn btn-secondary">
+                    <span>⚙️</span> Settings
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' if category == 'error' else 'warning' }}">
+                        <span>{{ '✓' if category == 'success' else '⚠' if category == 'warning' else '✗' }}</span>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if current_profile %}
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h1 class="welcome-title">Welcome back, {{ current_profile.display_name }}</h1>
+                <p class="welcome-subtitle">Your offline AI assistant is ready</p>
+                
+                <!-- System Status -->
+                <div class="card" style="display: inline-block; padding: 1rem 2rem;">
+                    <span class="status-indicator status-online" id="systemStatus"></span>
+                    <span id="statusText">System Online</span>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <a href="{{ url_for('main.chat') }}" class="quick-action">
+                    <div class="quick-action-icon">💬</div>
+                    <div>Start Chat</div>
+                </a>
+                <a href="{{ url_for('main.upload') }}" class="quick-action">
+                    <div class="quick-action-icon">📁</div>
+                    <div>Upload File</div>
+                </a>
+                <a href="{{ url_for('main.plugins') }}" class="quick-action">
+                    <div class="quick-action-icon">🧩</div>
+                    <div>Plugins</div>
+                </a>
+                <a href="/api/export_data" class="quick-action">
+                    <div class="quick-action-icon">💾</div>
+                    <div>Export Data</div>
+                </a>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Stats Card -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>📊</span> Statistics
+                    </h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="conversationCount">-</div>
+                            <div class="stat-label">Conversations</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="fileCount">-</div>
+                            <div class="stat-label">Files Uploaded</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="responseTime">-</div>
+                            <div class="stat-label">Avg Response (ms)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Card -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>🔄</span> Recent Activity
+                    </h3>
+                    <div class="card-content">
+                        <div id="recentActivity">
+                            {% if recent_conversations %}
+                                {% for conv in recent_conversations %}
+                                    <div class="activity-item">
+                                        <div class="activity-icon">💬</div>
+                                        <div class="activity-content">
+                                            <div class="activity-title">{{ conv.user_message[:50] }}...</div>
+                                            <div class="activity-time">{{ conv.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>No recent conversations</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info Card -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>🖥️</span> System Info
+                    </h3>
+                    <div class="card-content">
+                        <p><strong>AI Model:</strong> <span id="currentModel">Loading...</span></p>
+                        <p><strong>Version:</strong> 2.0.0</p>
+                        <p><strong>Status:</strong> <span id="aiStatus">Checking...</span></p>
+                        <p><strong>Cache:</strong> <span id="cacheInfo">Loading...</span></p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- No Profile Selected -->
+            <div class="welcome-section">
+                <h1 class="welcome-title">NeuraMatrix AI Kit</h1>
+                <p class="welcome-subtitle">Please select a profile to continue</p>
+                
+                <div class="quick-actions">
+                    <a href="{{ url_for('main.select_profile') }}" class="quick-action">
+                        <div class="quick-action-icon">👤</div>
+                        <div>Select Profile</div>
+                    </a>
+                    <a href="{{ url_for('profile.create') }}" class="quick-action">
+                        <div class="quick-action-icon">➕</div>
+                        <div>Create Profile</div>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // System status check
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+                
+                const statusEl = document.getElementById('systemStatus');
+                const textEl = document.getElementById('statusText');
+                const aiStatusEl = document.getElementById('aiStatus');
+                const modelEl = document.getElementById('currentModel');
+                const cacheEl = document.getElementById('cacheInfo');
+                
+                if (data.success) {
+                    statusEl.className = 'status-indicator status-online';
+                    textEl.textContent = 'System Online';
+                    
+                    if (aiStatusEl) {
+                        aiStatusEl.textContent = data.ai_service.status === 'healthy' ? 'Online' : 'Offline';
+                    }
+                    
+                    if (modelEl) {
+                        modelEl.textContent = '{{ current_app.config.DEFAULT_MODEL }}';
+                    }
+                    
+                    if (cacheEl && data.cache) {
+                        cacheEl.textContent = `${data.cache.cache_size} items`;
+                    }
+                    
+                    // Update stats
+                    if (data.database) {
+                        const convCount = document.getElementById('conversationCount');
+                        const fileCount = document.getElementById('fileCount');
+                        
+                        if (convCount) convCount.textContent = data.database.conversations;
+                        if (fileCount) fileCount.textContent = data.database.files;
+                    }
+                } else {
+                    statusEl.className = 'status-indicator status-offline';
+                    textEl.textContent = 'System Offline';
+                }
+            } catch (error) {
+                console.error('Status check failed:', error);
+                const statusEl = document.getElementById('systemStatus');
+                const textEl = document.getElementById('statusText');
+                
+                statusEl.className = 'status-indicator status-warning';
+                textEl.textContent = 'Status Unknown';
+            }
+        }
+
+        // Profile change handler
+        function changeProfile(profileId) {
+            if (profileId) {
+                window.location.href = `/set_profile/${profileId}`;
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSystemStatus();
+            
+            // Auto-refresh status every 30 seconds
+            setInterval(checkSystemStatus, 30000);
+        });
+
+        // Service worker for offline functionality (optional)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then(registration => console.log('SW registered'))
+                .catch(error => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+</html>
